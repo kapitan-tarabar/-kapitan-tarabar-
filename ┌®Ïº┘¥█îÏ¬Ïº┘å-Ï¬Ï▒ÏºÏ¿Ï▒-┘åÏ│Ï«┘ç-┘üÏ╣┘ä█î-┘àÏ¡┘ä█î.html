@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>کاپیتان ترابر</title>
+<style>
+:root{--navy:#102a43;--blue:#176b87;--bg:#f2f5f8;--card:#fff;--muted:#627487;--line:#e3eaf0;--green:#16845b;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#172b3a}
+header{background:linear-gradient(135deg,#102a43,#176b87);color:white;padding:22px 17px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0 0 6px;font-size:23px}header p{margin:0;color:#d9e8ef;font-size:12px}
+main{max-width:900px;margin:auto;padding:14px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}
+button,.tab{border:0;border-radius:10px;padding:11px 14px;font:inherit;cursor:pointer}
+.tab{background:#e2eaf0;color:#29485c;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px;box-shadow:0 3px 12px #17324a08}
+.stat small{color:var(--muted);display:block;margin-bottom:8px}.stat strong{font-size:20px}
+h2{font-size:17px;margin:5px 0 13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+label{font-size:12px;color:#4c6274;display:block;margin:9px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d7e0e7;border-radius:9px;background:#fff;font:inherit;font-size:14px;color:#17324a}
+textarea{min-height:65px;resize:vertical}
+.primary{background:var(--blue);color:white;width:100%;margin-top:13px;font-weight:bold}
+.secondary{background:#e8eff4;color:#29485c}.danger{background:#fae9e7;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}th,td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right}th{background:#f5f8fa;color:#506678}
+.tablewrap{overflow:auto}.muted{color:var(--muted);font-size:12px}.actions{display:flex;gap:6px}.actions button{padding:7px 9px;font-size:11px}
+.empty{text-align:center;padding:24px;color:#81909c;font-size:13px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.toolbar button{font-size:12px}
+.notice{background:#fff8e7;border:1px solid #f3dfaa;color:#755516;padding:11px;border-radius:10px;font-size:12px;line-height:1.8;margin-top:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+</style></head>
+<body>
+<header><h1>🚛 کاپیتان ترابر</h1><p>مدیریت سرویس‌ها، راننده‌ها، خودروها و حساب‌وکتاب حمل‌ونقل</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="home">داشبورد</button>
+<button class="tab" data-tab="service">ثبت سرویس</button>
+<button class="tab" data-tab="drivers">راننده‌ها</button>
+<button class="tab" data-tab="cars">خودروها</button>
+<button class="tab" data-tab="costs">هزینه‌ها</button>
+<button class="tab" data-tab="settle">تسویه‌ها</button>
+<button class="tab" data-tab="advances">مساعده‌ها</button>
+<button class="tab" data-tab="reports">گزارش‌ها</button>
+</nav>
+<section id="home" class="panel active">
+<div class="grid">
+<div class="card stat"><small>تعداد کل سرویس‌ها</small><strong id="sCount">۰</strong></div>
+<div class="card stat"><small>جمع کرایه سرویس‌ها</small><strong id="sIncome">۰</strong></div>
+<div class="card stat"><small>جمع هزینه‌ها</small><strong id="sCost">۰</strong></div>
+<div class="card stat"><small>مانده قبل از تسویه</small><strong id="sNet">۰</strong></div>
+</div>
+<div class="card"><h2>آخرین سرویس‌ها</h2><div id="recent"></div></div>
+<div class="notice">اطلاعات در حافظه همین گوشی و همین مرورگر ذخیره می‌شود. از بخش گزارش‌ها مرتب نسخه پشتیبان بگیر؛ با پاک‌کردن اطلاعات مرورگر ممکن است داده‌ها از بین بروند.</div>
+</section>
+<section id="service" class="panel">
+<div class="card"><h2>ثبت سرویس جدید</h2>
+<form id="serviceForm"><div class="formgrid">
+<div><label>تاریخ</label><input name="date" type="text" inputmode="numeric" placeholder="۱۴۰۵/۱۰/۰۹" required></div>
+<div><label>راننده</label><select name="driver" id="serviceDriver" required></select></div>
+<div><label>خودرو</label><select name="car" id="serviceCar"></select></div>
+<div><label>مبدأ بارگیری</label><input name="origin" placeholder="مثلاً کشتارگاه" required></div>
+<div><label>مقصد تخلیه</label><input name="destination" placeholder="مثلاً کارخانه" required></div>
+<div><label>وزن بار (کیلوگرم)</label><input name="weight" type="number" min="0" placeholder="مثلاً ۱۵۰۰"></div>
+<div><label>کرایه سرویس (تومان)</label><input name="fare" type="number" min="0" required></div>
+<div><label>توضیحات</label><input name="note" placeholder="اختیاری"></div>
+</div><button class="primary">ذخیره سرویس</button></form></div>
+<div class="card"><h2>سوابق سرویس‌ها</h2><div class="toolbar"><label style="margin:0;align-self:center">نمایش ماه:</label><select id="serviceMonth" style="max-width:230px"></select><button class="secondary" id="allMonths">همه ماه‌ها</button></div><div class="tablewrap" id="serviceTable"></div></div>
+</section>
+<section id="drivers" class="panel"><div class="card"><h2>افزودن راننده</h2><form id="driverForm" class="row">
+<div><label>نام راننده</label><input name="name" required></div><div><label>شماره تماس</label><input name="phone"></div>
+<button class="primary" style="grid-column:1/-1">ثبت راننده</button></form></div><div class="card"><h2>فهرست راننده‌ها</h2><div id="driverTable" class="tablewrap"></div></div></section>
+<section id="cars" class="panel"><div class="card"><h2>افزودن خودرو</h2><form id="carForm" class="row">
+<div><label>نام / نوع خودرو</label><input name="name" placeholder="نیسان یخچال‌دار" required></div><div><label>شماره پلاک</label><input name="plate"></div>
+<button class="primary" style="grid-column:1/-1">ثبت خودرو</button></form></div><div class="card"><h2>فهرست خودروها</h2><div id="carTable" class="tablewrap"></div></div></section>
+<section id="costs" class="panel"><div class="card"><h2>ثبت هزینه</h2><form id="costForm"><div class="formgrid">
+<div><label>تاریخ</label><input name="date" type="text" inputmode="numeric" placeholder="۱۴۰۵/۱۰/۰۹" required></div><div><label>مربوط به راننده</label><select name="driver" id="costDriver"><option value="">عمومی / نامشخص</option></select></div>
+<div><label>خودرو</label><select name="car" id="costCar"><option value="">بدون انتخاب</option></select></div>
+<div><label>نوع هزینه</label><select name="type"><option>سوخت</option><option>تعمیرات</option><option>روغن و سرویس</option><option>عوارض و جاده</option><option>کمیسیون</option><option>سایر</option></select></div>
+<div><label>مبلغ (تومان)</label><input name="amount" type="number" min="1" required></div><div><label>شرح</label><input name="note"></div>
+</div><button class="primary">ثبت هزینه</button></form></div><div class="card"><h2>فهرست هزینه‌ها</h2><div id="costTable" class="tablewrap"></div></div></section>
+<section id="settle" class="panel"><div class="card"><h2>ثبت پرداخت به راننده</h2><form id="payForm" class="row">
+<div><label>راننده</label><select name="driver" id="payDriver" required></select></div><div><label>تاریخ پرداخت</label><input name="date" type="text" inputmode="numeric" placeholder="۱۴۰۵/۱۰/۰۹" required></div>
+<div><label>مبلغ پرداختی (تومان)</label><input name="amount" type="number" min="1" required></div><div><label>توضیحات</label><input name="note"></div>
+<button class="primary" style="grid-column:1/-1">ثبت پرداخت</button></form></div><div class="card"><h2>وضعیت حساب راننده‌ها</h2><div id="balanceTable" class="tablewrap"></div></div><div class="card"><h2>پرداخت‌های ثبت‌شده</h2><div id="payTable" class="tablewrap"></div></div></section>
+<section id="advances" class="panel">
+<div class="card"><h2>ثبت مساعده راننده</h2><form id="advanceForm" class="row">
+<div><label>راننده</label><select name="driver" id="advanceDriver" required></select></div>
+<div><label>تاریخ مساعده</label><input name="date" type="text" inputmode="numeric" placeholder="۱۴۰۵/۱۰/۰۹" required></div>
+<div><label>مبلغ مساعده (تومان)</label><input name="amount" type="number" min="1" required></div>
+<div><label>توضیحات</label><input name="note" placeholder="مثلاً مساعده حقوق"></div>
+<button class="primary" style="grid-column:1/-1">ثبت مساعده</button></form></div>
+<div class="card"><h2>سوابق مساعده‌ها</h2><div id="advanceTable" class="tablewrap"></div></div>
+<div class="card"><h2>حساب تفصیلی راننده‌ها</h2><p class="muted">کرایه سرویس‌ها منهای تسویه‌ها و مساعده‌های پرداخت‌شده</p><div id="driverLedger" class="tablewrap"></div></div>
+</section>
+<section id="reports" class="panel"><div class="card"><h2>گزارش کلی</h2><div id="reportSummary"></div><div class="toolbar"><button class="secondary" id="exportBtn">دریافت نسخه پشتیبان</button><button class="secondary" id="importBtn">بازیابی نسخه پشتیبان</button><input id="importFile" type="file" accept="application/json" hidden></div><p class="muted">نسخه پشتیبان شامل راننده‌ها، خودروها، سرویس‌ها، هزینه‌ها، تسویه‌ها و مساعده‌هاست.</p></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), money=n=>(Number(n)||0).toLocaleString('fa-IR')+' تومان';
+let db=JSON.parse(localStorage.getItem('kaptanTarabar')||'{"drivers":[],"cars":[],"services":[],"costs":[],"payments":[],"advances":[]}');
+db.advances=db.advances||[];
+const save=()=>{localStorage.setItem('kaptanTarabar',JSON.stringify(db));render()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function gregorianToJalali(gy,gm,gd){
+ const gdm=[0,31,((gy%4===0&&gy%100!==0)||gy%400===0)?29:28,31,30,31,30,31,31,30,31,30,31];
+ let gy2=gm>2?gy+1:gy;
+ let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd;
+ for(let i=0;i<gm;i++) days+=gdm[i];
+ let jy=-1595+33*Math.floor(days/12053); days%=12053;
+ jy+=4*Math.floor(days/1461); days%=1461;
+ if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365;}
+ let jm, jd;
+ if(days<186){jm=1+Math.floor(days/31);jd=1+days%31;}
+ else{jm=7+Math.floor((days-186)/30);jd=1+(days-186)%30;}
+ return [jy,jm,jd];
+}
+function jalaliToGregorian(jy,jm,jd){
+ jy+=1595;
+ let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd;
+ days+=(jm<7?(jm-1)*31:(jm-7)*30+186);
+ let gy=400*Math.floor(days/146097);days%=146097;
+ if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++;}
+ gy+=4*Math.floor(days/1461);days%=1461;
+ if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365;}
+ let gd=days+1, leap=(gy%4===0&&gy%100!==0)||gy%400===0;
+ const sal=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ let gm=1;while(gm<=12&&gd>sal[gm]){gd-=sal[gm];gm++;}
+ return `${gy}-${String(gm).padStart(2,'0')}-${String(gd).padStart(2,'0')}`;
+}
+function toEnglishDigits(s){return String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
+function today(){const d=new Date(),j=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());return `${j[0]}/${String(j[1]).padStart(2,'0')}/${String(j[2]).padStart(2,'0')}`;}
+function dateForDisplay(value){
+ if(!value)return '—';
+ if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
+  const [y,m,d]=value.split('-').map(Number),j=gregorianToJalali(y,m,d);
+  const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  return `${d} ${months[j[1]-1]} ${j[0]}`;
+ }
+ return value;
+}
+function normalizeJalaliDate(value){
+ const s=toEnglishDigits(value).replace(/-/g,'/').trim();
+ const m=s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+ if(!m)throw Error('تاریخ را به شکل ۱۴۰۵/۱۰/۰۹ وارد کنید.');
+ const jy=+m[1],jm=+m[2],jd=+m[3];
+ if(jm<1||jm>12||jd<1||jd>(jm<=6?31:jm<=11?30:((jy%33===1||jy%33===5||jy%33===9||jy%33===13||jy%33===17||jy%33===22||jy%33===26||jy%33===30)?30:29)))throw Error('تاریخ شمسی معتبر نیست.');
+ return jalaliToGregorian(jy,jm,jd);
+}
+
+document.querySelectorAll('input[placeholder="۱۴۰۵/۱۰/۰۹"]').forEach(x=>x.value=today());
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.tab).classList.add('active')});
+function options(id,items,first='انتخاب کنید'){const el=$(id),v=el.value;el.innerHTML=`<option value="">${first}</option>`+items.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');if(items.some(x=>x.id===v))el.value=v}
+function table(headers,rows){if(!rows.length)return '<div class="empty">هنوز اطلاعاتی ثبت نشده است.</div>';return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+function del(type,id){
+ const labels={drivers:'راننده',cars:'خودرو',services:'سرویس',costs:'هزینه',payments:'پرداخت',advances:'مساعده'};
+ if(!confirm(`این ${labels[type]||'مورد'} حذف شود؟`))return;
+ if(type==='drivers'){
+   const used=db.services.some(x=>x.driver===id)||db.costs.some(x=>x.driver===id)||db.payments.some(x=>x.driver===id)||db.advances.some(x=>x.driver===id);
+   if(used&&!confirm('برای این راننده سوابق مالی یا سرویس ثبت شده است. با حذف راننده سوابق باقی می‌مانند ولی نام راننده در آن‌ها نمایش داده نمی‌شود. ادامه می‌دهید؟'))return;
+ }
+ if(type==='cars'&&db.services.some(x=>x.car===id)&&!confirm('برای این خودرو سرویس ثبت شده است. با حذف خودرو سوابق قبلی باقی می‌مانند. ادامه می‌دهید؟'))return;
+ db[type]=db[type].filter(x=>x.id!==id);save();
+}
+function editDriver(id){
+ const d=db.drivers.find(x=>x.id===id);if(!d)return;
+ const name=prompt('نام راننده:',d.name);if(name===null)return;if(!name.trim()){alert('نام راننده نمی‌تواند خالی باشد.');return}
+ const phone=prompt('شماره تماس:',d.phone||'');if(phone===null)return;
+ d.name=name.trim();d.phone=phone.trim();save();alert('مشخصات راننده ویرایش شد.');
+}
+function editCar(id){
+ const c=db.cars.find(x=>x.id===id);if(!c)return;
+ const name=prompt('نام / نوع خودرو:',c.name);if(name===null)return;if(!name.trim()){alert('نام خودرو نمی‌تواند خالی باشد.');return}
+ const plate=prompt('شماره پلاک:',c.plate||'');if(plate===null)return;
+ c.name=name.trim();c.plate=plate.trim();save();alert('مشخصات خودرو ویرایش شد.');
+}
+function render(){
+ options('#serviceDriver',db.drivers);options('#costDriver',db.drivers,'عمومی / نامشخص');options('#payDriver',db.drivers);options('#advanceDriver',db.drivers);
+ options('#serviceCar',db.cars,'بدون انتخاب');options('#costCar',db.cars,'بدون انتخاب');
+ const income=db.services.reduce((a,x)=>a+(+x.fare||0),0),cost=db.costs.reduce((a,x)=>a+(+x.amount||0),0),paid=db.payments.reduce((a,x)=>a+(+x.amount||0),0);
+ $('#sCount').textContent=db.services.length.toLocaleString('fa-IR');$('#sIncome').textContent=money(income);$('#sCost').textContent=money(cost);$('#sNet').textContent=money(income-cost);
+ const recent=[...db.services].reverse().slice(0,5);$('#recent').innerHTML=table(['تاریخ','راننده','مسیر','کرایه'],recent.map(x=>`<tr><td>${esc(dateForDisplay(x.date))}</td><td>${esc(db.drivers.find(d=>d.id===x.driver)?.name||'حذف‌شده')}</td><td>${esc(x.origin)} ← ${esc(x.destination)}</td><td>${money(x.fare)}</td></tr>`));
+ const monthPick=$('#serviceMonth')?.value||'all';
+ const shownServices=monthPick==='all'?db.services:db.services.filter(x=>x.date?.slice(0,7)===monthPick);
+ $('#serviceTable').innerHTML=table(['تاریخ','راننده','مسیر','وزن','کرایه',''],[...shownServices].reverse().map(x=>`<tr><td>${esc(dateForDisplay(x.date))}</td><td>${esc(db.drivers.find(d=>d.id===x.driver)?.name||'—')}</td><td>${esc(x.origin)} ← ${esc(x.destination)}</td><td>${esc(x.weight||'—')}</td><td>${money(x.fare)}</td><td><div class="actions"><button class="secondary" onclick="editService('${x.id}')">ویرایش</button><button class="danger" onclick="del('services','${x.id}')">حذف</button></div></td></tr>`));
+ $('#driverTable').innerHTML=table(['نام','تماس','تعداد سرویس','جمع کرایه',''],db.drivers.map(d=>{let ss=db.services.filter(x=>x.driver===d.id);return `<tr><td>${esc(d.name)}</td><td>${esc(d.phone||'—')}</td><td>${ss.length}</td><td>${money(ss.reduce((a,x)=>a+(+x.fare||0),0))}</td><td><div class="actions"><button class="secondary" onclick="editDriver('${d.id}')">ویرایش</button><button class="danger" onclick="del('drivers','${d.id}')">حذف</button></div></td></tr>`}));
+ $('#carTable').innerHTML=table(['خودرو','پلاک','سرویس‌ها',''],db.cars.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.plate||'—')}</td><td>${db.services.filter(x=>x.car===c.id).length}</td><td><div class="actions"><button class="secondary" onclick="editCar('${c.id}')">ویرایش</button><button class="danger" onclick="del('cars','${c.id}')">حذف</button></div></td></tr>`));
+ $('#costTable').innerHTML=table(['تاریخ','نوع','خودرو','مبلغ','شرح',''],[...db.costs].reverse().map(x=>`<tr><td>${esc(dateForDisplay(x.date))}</td><td>${esc(x.type)}</td><td>${esc(db.cars.find(c=>c.id===x.car)?.name||'—')}</td><td>${money(x.amount)}</td><td>${esc(x.note||'')}</td><td><button class="danger" onclick="del('costs','${x.id}')">حذف</button></td></tr>`));
+ $('#payTable').innerHTML=table(['تاریخ','راننده','مبلغ','شرح',''],[...db.payments].reverse().map(x=>`<tr><td>${esc(dateForDisplay(x.date))}</td><td>${esc(db.drivers.find(d=>d.id===x.driver)?.name||'—')}</td><td>${money(x.amount)}</td><td>${esc(x.note||'')}</td><td><button class="danger" onclick="del('payments','${x.id}')">حذف</button></td></tr>`));
+ $('#balanceTable').innerHTML=table(['راننده','کرایه سرویس‌ها','تسویه‌ها','مساعده‌ها','مانده'],db.drivers.map(d=>{let earned=db.services.filter(x=>x.driver===d.id).reduce((a,x)=>a+(+x.fare||0),0),p=db.payments.filter(x=>x.driver===d.id).reduce((a,x)=>a+(+x.amount||0),0),a=db.advances.filter(x=>x.driver===d.id).reduce((n,x)=>n+(+x.amount||0),0);return `<tr><td>${esc(d.name)}</td><td>${money(earned)}</td><td>${money(p)}</td><td>${money(a)}</td><td>${money(earned-p-a)}</td></tr>`}));
+ $('#advanceTable').innerHTML=table(['تاریخ','راننده','مبلغ','توضیحات',''],[...db.advances].reverse().map(x=>`<tr><td>${esc(dateForDisplay(x.date))}</td><td>${esc(db.drivers.find(d=>d.id===x.driver)?.name||'راننده حذف‌شده')}</td><td>${money(x.amount)}</td><td>${esc(x.note||'')}</td><td><button class="danger" onclick="del('advances','${x.id}')">حذف</button></td></tr>`));
+ $('#driverLedger').innerHTML=table(['راننده','سرویس‌ها','تسویه','مساعده','مانده حساب'],db.drivers.map(d=>{let earned=db.services.filter(x=>x.driver===d.id).reduce((n,x)=>n+(+x.fare||0),0),p=db.payments.filter(x=>x.driver===d.id).reduce((n,x)=>n+(+x.amount||0),0),a=db.advances.filter(x=>x.driver===d.id).reduce((n,x)=>n+(+x.amount||0),0);return `<tr><td>${esc(d.name)}</td><td>${money(earned)}</td><td>${money(p)}</td><td>${money(a)}</td><td><b>${money(earned-p-a)}</b></td></tr>`}));
+ $('#reportSummary').innerHTML=`<p>جمع مساعده‌ها: <b>${money(db.advances.reduce((n,x)=>n+(+x.amount||0),0))}</b></p><p>تعداد راننده‌ها: <b>${db.drivers.length}</b> &nbsp; | &nbsp; تعداد خودروها: <b>${db.cars.length}</b></p><p>جمع کرایه سرویس‌ها: <b>${money(income)}</b></p><p>جمع هزینه‌های ثبت‌شده: <b>${money(cost)}</b></p><p>جمع پرداخت به راننده‌ها: <b>${money(paid)}</b></p><p>مانده درآمد پس از هزینه‌ها: <b>${money(income-cost)}</b></p>`;
+}
+
+function editService(id){
+ const x=db.services.find(s=>s.id===id); if(!x)return;
+ const driver=db.drivers.find(d=>d.id===x.driver)?.name||'راننده حذف‌شده';
+ const car=db.cars.find(c=>c.id===x.car)?.name||'بدون خودرو';
+ const [gy,gm,gd]=x.date.split('-').map(Number),jdate=gregorianToJalali(gy,gm,gd);
+ const date=`${jdate[0]}/${String(jdate[1]).padStart(2,'0')}/${String(jdate[2]).padStart(2,'0')}`;
+ const newDate=prompt('تاریخ شمسی (مثلاً ۱۴۰۵/۰۸/۰۹):',date);
+ if(newDate===null)return;
+ let converted;try{converted=normalizeJalaliDate(newDate)}catch(err){alert(err.message);return}
+ const origin=prompt('مبدأ بارگیری:',x.origin);if(origin===null)return;
+ const destination=prompt('مقصد تخلیه:',x.destination);if(destination===null)return;
+ const weight=prompt('وزن بار به کیلوگرم:',x.weight||'');if(weight===null)return;
+ const fare=prompt('کرایه سرویس به تومان:',x.fare);if(fare===null)return;
+ if(!String(fare).trim()||!Number.isFinite(Number(fare))||Number(fare)<0){alert('مبلغ کرایه معتبر نیست.');return}
+ const note=prompt('توضیحات:',x.note||'');if(note===null)return;
+ x.date=converted;x.origin=origin.trim();x.destination=destination.trim();x.weight=weight;x.fare=Number(fare);x.note=note;
+ save();alert('سرویس ویرایش شد.');
+}
+
+function formData(f){return Object.fromEntries(new FormData(f).entries())}
+$('#driverForm').onsubmit=e=>{e.preventDefault();db.drivers.push({...formData(e.target),id:crypto.randomUUID()});e.target.reset();save()};
+$('#carForm').onsubmit=e=>{e.preventDefault();db.cars.push({...formData(e.target),id:crypto.randomUUID()});e.target.reset();save()};
+$('#serviceForm').onsubmit=e=>{e.preventDefault();const data=formData(e.target);try{data.date=normalizeJalaliDate(data.date)}catch(err){alert(err.message);return}db.services.push({...data,id:crypto.randomUUID()});e.target.reset();e.target.elements.date.value=today();save();alert('سرویس ذخیره شد.')};
+$('#costForm').onsubmit=e=>{e.preventDefault();const data=formData(e.target);try{data.date=normalizeJalaliDate(data.date)}catch(err){alert(err.message);return}db.costs.push({...data,id:crypto.randomUUID()});e.target.reset();e.target.elements.date.value=today();save()};
+$('#payForm').onsubmit=e=>{e.preventDefault();const data=formData(e.target);try{data.date=normalizeJalaliDate(data.date)}catch(err){alert(err.message);return}db.payments.push({...data,id:crypto.randomUUID()});e.target.reset();e.target.elements.date.value=today();save()};
+$('#advanceForm').onsubmit=e=>{e.preventDefault();const data=formData(e.target);try{data.date=normalizeJalaliDate(data.date)}catch(err){alert(err.message);return}db.advances.push({...data,id:crypto.randomUUID()});e.target.reset();e.target.elements.date.value=today();save();alert('مساعده ثبت شد و در حساب همان راننده محاسبه شد.')};
+$('#exportBtn').onclick=()=>{let a=document.createElement('a'),blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='backup-kaptan-tarabar.json';a.click();URL.revokeObjectURL(a.href)};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.drivers||!x.services)throw Error();if(confirm('اطلاعات فعلی با نسخه پشتیبان جایگزین شود؟')){db=x;save();alert('بازیابی انجام شد.')}}catch{alert('فایل پشتیبان معتبر نیست.')}e.target.value=''};
+function jalaliParts(iso){if(!iso)return null;const [y,m,d]=iso.split('-').map(Number);return gregorianToJalali(y,m,d)}
+function setupMonthFilter(){const el=$('#serviceMonth');if(!el)return;const now=today().split('/').map(Number),[y,m]=now;let opts=[];for(let delta=-1;delta<=1;delta++){let yy=y,mm=m+delta;if(mm===0){mm=12;yy--}if(mm===13){mm=1;yy++}opts.push({v:`${jalaliToGregorian(yy,mm,1).slice(0,7)}`,t:`${['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][mm-1]} ${yy}`})}el.innerHTML=opts.map(o=>`<option value="${o.v}">${o.t}</option>`).join('')+'<option value="all">همه ماه‌ها</option>';el.value=jalaliToGregorian(y,m,1).slice(0,7);el.onchange=render;$('#allMonths').onclick=()=>{el.value='all';render()}}
+setupMonthFilter();
+render();
+</script></body></html>
